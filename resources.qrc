@@ -1,0 +1,13 @@
+<RCC>
+    <qresource prefix="/">
+        <file>assets/clear.png</file>
+        <file>assets/clouds.png</file>
+        <file>assets/drizzle.png</file>
+        <file>assets/humidity.png</file>
+        <file>assets/mist.png</file>
+        <file>assets/rain.png</file>
+        <file>assets/search.png</file>
+        <file>assets/snow.png</file>
+        <file>assets/wind.png</file>
+    </qresource>
+</RCC>
