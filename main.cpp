@@ -1,9 +1,13 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
-
+#include <weatherapi.h>
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
+
+    WeatherApi myApi;
+    myApi.setCity("Hanoi");
+    myApi.fetchWeatherData();
 
     QQmlApplicationEngine engine;
     QObject::connect(
