@@ -3,7 +3,7 @@ import QtQuick.Controls
 
 Window {
     id: winBgr
-    width: 600
+    width: 500
     height: 800
     visible: true
     title: qsTr("Weather Application")
@@ -32,6 +32,7 @@ Window {
             color: "#ebfffc"
 
             TextField {
+                id: nameCitySearch
                 anchors.fill: parent
                 anchors.leftMargin: 20
                 anchors.rightMargin: 20
@@ -55,12 +56,23 @@ Window {
                 sourceSize.width: 30
                 sourceSize.height: 30
             }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: {
+                    console.log("Search clicked")
+                    if (nameCitySearch.text !== "")
+                        WeatherApi.fetchWeatherData(nameCitySearch.text)
+                    else
+                        console.log("City Name is empty!")
+                }
+            }
         }
     }
 
     Image {
         id: weatherImg
-        source: "qrc:/assets/rain.png"
+        source: ""
         anchors.top: rowTbxAndSearch.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.topMargin: parent.height / 20
@@ -71,7 +83,7 @@ Window {
         anchors.top: weatherImg.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.topMargin: 20
-        text : "35" + "°C"
+        text : WeatherApi.temperature + "°C"
         font.pixelSize: 65
         font.family: "Lato"
         font.bold: true
@@ -83,7 +95,7 @@ Window {
         anchors.top: tempNumber.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.topMargin: 25
-        text : "Hanoi"
+        text : WeatherApi.city
         font.pixelSize: 45
         font.family: "Lato"
         font.bold: true
@@ -112,7 +124,7 @@ Window {
                 spacing: 10
                 anchors.verticalCenter: parent.verticalCenter
                 Label {
-                    text : "50" + "%"
+                    text : WeatherApi.humidityPercent + "%"
                     font.pixelSize: 20
                     font.family: "Lato"
                     color: "#ebfffc"
@@ -141,7 +153,7 @@ Window {
                 spacing: 10
                 anchors.verticalCenter: parent.verticalCenter
                 Label {
-                    text : "15" + " km/h"
+                    text : WeatherApi.windSpeed + " km/h"
                     font.pixelSize: 20
                     font.family: "Lato"
                     color: "#ebfffc"
@@ -157,8 +169,31 @@ Window {
 
         }
     }
-
-
+    Connections {
+        target: WeatherApi
+        onMainWeatherChanged: {
+            switch (WeatherApi.mainWeather) {
+            case "Rain":
+                weatherImg.source = "qrc:/assets/rain.png";
+                break;
+            case "Clouds":
+                weatherImg.source = "qrc:/assets/clouds.png";
+                break;
+            case "Clear":
+                weatherImg.source = "qrc:/assets/clear.png";
+                break;
+            case "Drizzle":
+                weatherImg.source = "qrc:/assets/drizzle.png";
+                break;
+            case "Mist":
+                weatherImg.source = "qrc:/assets/mist.png";
+                break;
+            case "Snow":
+                weatherImg.source = "qrc:/assets/snow.png";
+                break;
+            }
+        }
+    }
 
 
 }
