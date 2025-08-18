@@ -4,6 +4,7 @@
 #include <QUrlQuery>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJsonArray>
 WeatherApi::WeatherApi(QObject *parent)
     : QObject{parent},
     mNetworkManager(QSharedPointer<QNetworkAccessManager>::create())
@@ -19,6 +20,7 @@ QString WeatherApi::city() const
 void WeatherApi::setCity(const QString &newCity)
 {
     mCity = newCity;
+    emit cityChanged();
 }
 
 double WeatherApi::temperature() const
@@ -29,6 +31,7 @@ double WeatherApi::temperature() const
 void WeatherApi::setTemperature(double newTemperature)
 {
     mTemperature = newTemperature;
+    emit temperatureChanged();
 }
 
 double WeatherApi::windSpeed() const
@@ -39,6 +42,7 @@ double WeatherApi::windSpeed() const
 void WeatherApi::setWindSpeed(double newWindSpeed)
 {
     mWindSpeed = newWindSpeed;
+    emit windSpeedChanged();
 }
 
 double WeatherApi::humidityPercent() const
@@ -49,11 +53,23 @@ double WeatherApi::humidityPercent() const
 void WeatherApi::setHumidityPercent(double newHumidityPercent)
 {
     mHumidityPercent = newHumidityPercent;
+    emit humidityPercentChanged();
 }
 
-void WeatherApi::fetchWeatherData()
+QString WeatherApi::mainWeather()
 {
-    if (mCity.isEmpty())
+    return mMainWeather;
+}
+
+void WeatherApi::setMainWeather(QString newMainWeather)
+{
+    mMainWeather = newMainWeather;
+    emit mainWeatherChanged();
+}
+
+void WeatherApi::fetchWeatherData(const QString& newCity)
+{
+    if (newCity.isEmpty())
     {
         qWarning() << "City is empty";
         return;
@@ -62,7 +78,7 @@ void WeatherApi::fetchWeatherData()
     QString apiKey = "5a10cd276097571abb400e20332cc247";
     QUrl url("https://api.openweathermap.org/data/2.5/weather");
     QUrlQuery myQuery;
-    myQuery.addQueryItem("q", mCity);
+    myQuery.addQueryItem("q", newCity);
     myQuery.addQueryItem("appid", apiKey);
     myQuery.addQueryItem("units", "metric");
     url.setQuery(myQuery);
@@ -91,11 +107,15 @@ void WeatherApi::onReplyFinished(QNetworkReply *reply)
         return;
     }
     QJsonObject obj = doc.object();
-    mTemperature = obj["main"].toObject()["temp"].toDouble();
-    mHumidityPercent = obj["main"].toObject()["humidity"].toDouble();
-    mWindSpeed = obj["wind"].toObject()["speed"].toDouble();
+    setCity(obj["name"].toString());
+    setTemperature(obj["main"].toObject()["temp"].toDouble());
+    setHumidityPercent(obj["main"].toObject()["humidity"].toDouble());
+    setWindSpeed(obj["wind"].toObject()["speed"].toDouble());
+    setMainWeather(obj["weather"].toArray()[0].toObject()["main"].toString());
 
+    qDebug() << "Main Weather: " << mMainWeather;
     qDebug() << "Temperature: " << mTemperature;
     qDebug() << "Humidity: " << mHumidityPercent;
     qDebug() << "WindSpeed: " << mWindSpeed;
+    reply->deleteLater();
 }

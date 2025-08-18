@@ -8,11 +8,11 @@
 class WeatherApi : public QObject
 {
     Q_OBJECT
-    // Q_PROPERTY(QString city READ city WRITE setCity NOTIFY cityChanged FINAL)
-    // Q_PROPERTY(double temperature READ temperature WRITE setTemperature NOTIFY temperatureChanged FINAL)
-    // Q_PROPERTY(double windSpeed READ windSpeed WRITE setWindSpeed NOTIFY windSpeedChanged FINAL)
-    // Q_PROPERTY(double humidityPercent READ humidityPercent WRITE setHumidityPercent NOTIFY humidityPercentChanged FINAL)
-
+    Q_PROPERTY(QString city READ city NOTIFY cityChanged FINAL)
+    Q_PROPERTY(double temperature READ temperature NOTIFY temperatureChanged FINAL)
+    Q_PROPERTY(double windSpeed READ windSpeed NOTIFY windSpeedChanged FINAL)
+    Q_PROPERTY(double humidityPercent READ humidityPercent NOTIFY humidityPercentChanged FINAL)
+    Q_PROPERTY(QString mainWeather READ mainWeather NOTIFY mainWeatherChanged FINAL)
 public:
     explicit WeatherApi(QObject *parent = nullptr);
 
@@ -28,15 +28,24 @@ public:
     double humidityPercent() const;
     void setHumidityPercent(double newHumidityPercent);
 
-    void fetchWeatherData();
+    QString mainWeather();
+    void setMainWeather(QString newMainWeather);
+
+    Q_INVOKABLE void fetchWeatherData(const QString& newCity);
 
 signals:
+    void cityChanged();
+    void temperatureChanged();
+    void windSpeedChanged();
+    void humidityPercentChanged();
+    void mainWeatherChanged();
 
 public slots:
     void onReplyFinished(QNetworkReply *reply);
 private:
     QSharedPointer<QNetworkAccessManager> mNetworkManager {nullptr};
     QString mCity {""};
+    QString mMainWeather {""};
     double mTemperature {0.0};
     double mWindSpeed {0.0};
     double mHumidityPercent {0.0};

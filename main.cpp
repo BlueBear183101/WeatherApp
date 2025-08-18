@@ -1,15 +1,14 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
+#include <QQmlContext>
 #include <weatherapi.h>
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
 
-    WeatherApi myApi;
-    myApi.setCity("Hanoi");
-    myApi.fetchWeatherData();
-
     QQmlApplicationEngine engine;
+    WeatherApi myApi;
+    engine.rootContext()->setContextProperty("WeatherApi", &myApi);
     QObject::connect(
         &engine,
         &QQmlApplicationEngine::objectCreationFailed,
